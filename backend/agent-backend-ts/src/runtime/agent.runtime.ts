@@ -24,6 +24,7 @@ import { PrismaMemoryStore } from "../infra/prisma-memory.store.js";
 import { z } from "zod";
 import path from "path";
 import { HostExecutionBackend, type ExecutionBackend, SandboxManager } from "./execution-backend.js";
+import { createAgentCallbacks } from "../telemetry/langfuse.js";
 
 const CORE_PROVIDERS = new Set<CoreProvider>(["qwen", "glm", "openai", "anthropic", "gemini", "deepseek"]);
 
@@ -464,6 +465,14 @@ export async function invokeAgent(input: {
     }
   }
 
+  const callbacks = createAgentCallbacks({
+    threadId: input.threadId,
+    runId: input.runId,
+    userId: input.userId,
+    tags: ["agent-run"],
+    provider
+  });
+
   return runtime.core.invoke({
     prompt: input.prompt,
     threadId: input.threadId,
@@ -473,7 +482,8 @@ export async function invokeAgent(input: {
     metadata: input.metadata,
     enabledSkills: input.enabledSkills,
     runId: input.runId,
-    providerConfigs
+    providerConfigs,
+    callbacks
   });
 }
 
@@ -511,6 +521,14 @@ export async function* invokeAgentStream(input: {
     }
   }
 
+  const callbacks = createAgentCallbacks({
+    threadId: input.threadId,
+    runId: input.runId,
+    userId: input.userId,
+    tags: ["agent-stream"],
+    provider
+  });
+
   for await (const event of runtime.core.invokeStream({
     prompt: input.prompt,
     threadId: input.threadId,
@@ -520,7 +538,8 @@ export async function* invokeAgentStream(input: {
     metadata: input.metadata,
     enabledSkills: input.enabledSkills,
     runId: input.runId,
-    providerConfigs
+    providerConfigs,
+    callbacks
   })) {
     yield event;
   }
@@ -528,6 +547,13 @@ export async function* invokeAgentStream(input: {
 
 export async function invokeAgentSubrun(input: SubagentRunInput & { prisma: PrismaClient }): Promise<SubagentRunOutput> {
   const runtime = await getAgentRuntime(input.prisma);
+  const callbacks = createAgentCallbacks({
+    threadId: input.threadId,
+    runId: input.runId,
+    userId: typeof input.metadata?.user_id === "string" ? input.metadata.user_id : null,
+    tags: ["subagent-run"],
+    provider: input.provider
+  });
   return runtime.core.invokeSubagents({
     threadId: input.threadId,
     runId: input.runId,
@@ -539,12 +565,20 @@ export async function invokeAgentSubrun(input: SubagentRunInput & { prisma: Pris
     enabledSkills: input.enabledSkills,
     maxConcurrency: input.maxConcurrency,
     taskTimeoutMs: input.taskTimeoutMs,
-    roleModelOverrides: input.roleModelOverrides
+    roleModelOverrides: input.roleModelOverrides,
+    callbacks
   });
 }
 
 export async function* invokeAgentSubrunStream(input: SubagentRunInput & { prisma: PrismaClient }): AsyncGenerator<AgentRunEvent> {
   const runtime = await getAgentRuntime(input.prisma);
+  const callbacks = createAgentCallbacks({
+    threadId: input.threadId,
+    runId: input.runId,
+    userId: typeof input.metadata?.user_id === "string" ? input.metadata.user_id : null,
+    tags: ["subagent-stream"],
+    provider: input.provider
+  });
   for await (const event of runtime.core.invokeSubagentsStream({
     threadId: input.threadId,
     runId: input.runId,
@@ -556,7 +590,8 @@ export async function* invokeAgentSubrunStream(input: SubagentRunInput & { prism
     enabledSkills: input.enabledSkills,
     maxConcurrency: input.maxConcurrency,
     taskTimeoutMs: input.taskTimeoutMs,
-    roleModelOverrides: input.roleModelOverrides
+    roleModelOverrides: input.roleModelOverrides,
+    callbacks
   })) {
     yield event;
   }

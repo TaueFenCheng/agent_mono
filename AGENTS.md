@@ -113,3 +113,5 @@ TS 和 Python 两端均通过环境变量配置将请求路由到不同 LLM 提�
 - `AGENT_ENABLED_SKILLS` - 逗号分隔的技能名称列表
 - `AGENT_MCP_SERVERS_JSON` - MCP 服务器配置
 - `AGENT_SANDBOX_ROOT` - `coder` 子代理 workspace sandbox 根目录
+- `LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`、`LANGFUSE_BASE_URL` - Langfuse 自托管实例与凭证（空值时不启用）
+- `OTEL_EXPORTER_OTLP_ENDPOINT`、`OTEL_SERVICE_NAME` - OpenTelemetry OTLP 导出目标与服务名（空值时仅保留 Langfuse，若也未配置则不启动 SDK）

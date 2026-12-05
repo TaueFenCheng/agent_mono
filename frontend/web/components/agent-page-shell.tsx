@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { LogOut, Settings } from "lucide-react";
 import { Button } from "@intelligent-agent/ui";
 import { AgentWorkspaceWrapper } from "@/components/agent-workspace-wrapper";
-import { AttachmentUploadPanel } from "@/components/attachment-upload-panel";
 import { clearAuthSession, getStoredAccessToken, getStoredUser, type StoredUser } from "@/components/auth-storage";
 
 export function AgentPageShell() {
@@ -41,8 +40,8 @@ export function AgentPageShell() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <header className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+    <main className="flex h-dvh flex-col overflow-hidden bg-background">
+      <header className="flex shrink-0 items-center justify-between border-b border-border/60 px-4 py-2">
         <div>
           <div className="text-sm font-medium">IntelligentAgent</div>
           <div className="text-xs text-foreground/55">{user?.name ?? user?.sub ?? "Web Console"}</div>
@@ -63,8 +62,7 @@ export function AgentPageShell() {
           </Button>
         </div>
       </header>
-      <div className="space-y-4 p-4">
-        <AttachmentUploadPanel accessToken={accessToken} threadId={threadId} onUnauthorized={handleLogout} />
+      <div className="min-h-0 flex-1 p-3">
         <AgentWorkspaceWrapper accessToken={accessToken} threadId={threadId} onUnauthorized={handleLogout} />
       </div>
     </main>

@@ -61,6 +61,7 @@ export interface AgentWorkspaceProps {
   onExternalInputChange?: (value: string) => void;
   onExternalSend?: (input: string) => Promise<void>;
   onExternalClear?: () => void;
+  sidebarContent?: React.ReactNode;
 }
 
 function nowIso() {
@@ -187,6 +188,7 @@ export function AgentWorkspace({
   onExternalInputChange,
   onExternalSend,
   onExternalClear,
+  sidebarContent
 }: AgentWorkspaceProps) {
   const [sessions, setSessions] = React.useState<AgentWorkspaceSession[]>(initialSessions);
   const [activeSessionId, setActiveSessionId] = React.useState<string>(initialSessions[0]?.id ?? "");
@@ -366,14 +368,15 @@ export function AgentWorkspace({
   }, []);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 md:grid-cols-[300px_1fr]">
-        <Card className="h-[calc(100vh-2rem)]">
+    <div className="h-full min-h-0 bg-background text-foreground">
+      <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-[320px_minmax(0,1fr)]">
+        <Card className="flex h-full min-h-0 flex-col overflow-hidden">
           <CardHeader>
             <CardTitle>会话历史</CardTitle>
             <CardDescription>选择历史会话或创建新会话</CardDescription>
           </CardHeader>
-          <CardContent className="flex h-[calc(100%-5.5rem)] flex-col gap-3">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+            {sidebarContent ? <div className="max-h-[45%] min-h-0 shrink-0 overflow-hidden">{sidebarContent}</div> : null}
             <Button
               variant="outline"
               onClick={() => {
@@ -384,7 +387,7 @@ export function AgentWorkspace({
             >
               新建会话
             </Button>
-            <div className="space-y-2 overflow-x-hidden overflow-y-auto pr-1">
+            <div className="agent-scrollbar min-h-0 flex-1 space-y-2 overflow-x-hidden overflow-y-auto pr-1">
               {sessions.length === 0 ? (
                 <p className="rounded-md border border-dashed border-border/50 p-3 text-xs text-foreground/60">
                   {historyLoading ? "正在加载历史会话" : "还没有历史会话"}
@@ -428,7 +431,7 @@ export function AgentWorkspace({
           </CardContent>
         </Card>
 
-        <Card className="h-[calc(100vh-2rem)]">
+        <Card className="flex h-full min-h-0 flex-col overflow-hidden">
           <CardHeader>
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -466,8 +469,8 @@ export function AgentWorkspace({
               </div>
             </div>
           </CardHeader>
-          <CardContent className="grid h-[calc(100%-5.5rem)] grid-rows-[1fr_auto] gap-3">
-            <div className="space-y-3 overflow-y-auto rounded-md border border-border/60 bg-background/40 p-3">
+          <CardContent className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3 overflow-hidden">
+            <div className="agent-scrollbar min-h-0 space-y-3 overflow-y-auto rounded-md border border-border/60 bg-background/40 p-3">
               {displayMessages.length === 0 ? (
                 <p className="text-sm text-foreground/60">输入消息开始对话</p>
               ) : null}
@@ -679,6 +682,6 @@ export function AgentWorkspace({
           </div>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ dist
 coverage
 .env
 .env.*
+!infra/langfuse/.env.example
 __pycache__
 docs/streaming-architecture.md
 .pytest_cache

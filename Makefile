@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup install install-python db-up db-down db-push-ts dev-web dev-web-full dev-desktop dev-desktop-full dev-desktop-tauri dev-cli dev-api-ts dev-api-python dev-frontend dev-backend build build-ts build-python test test-ts test-python lint clean fix-electron
+.PHONY: setup install install-python db-up db-down db-push-ts langfuse-init-env langfuse-up langfuse-down dev-web dev-web-full dev-desktop dev-desktop-full dev-desktop-tauri dev-cli dev-api-ts dev-api-python dev-frontend dev-backend build build-ts build-python test test-ts test-python lint clean fix-electron
 
 setup: db-up install db-push-ts install-python
 
@@ -15,6 +15,15 @@ db-up:
 
 db-down:
 	docker compose -f infra/docker-compose.yml down
+
+langfuse-init-env:
+	bash scripts/langfuse-init-env.sh
+
+langfuse-up:
+	docker compose -f infra/langfuse/docker-compose.yml up -d
+
+langfuse-down:
+	docker compose -f infra/langfuse/docker-compose.yml down
 
 db-push-ts:
 	pnpm --filter @tang-agent/agent-backend-ts prisma:push

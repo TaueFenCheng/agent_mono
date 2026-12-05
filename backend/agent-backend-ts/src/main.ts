@@ -1,3 +1,4 @@
+import "./instrumentation.js";
 import "reflect-metadata";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
@@ -7,6 +8,7 @@ import { SuccessResponseInterceptor } from "./common/interceptors/success-respon
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new SuccessResponseInterceptor());
   app.useGlobalPipes(

@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { TextStreamChatTransport } from "ai";
 import type { UIMessage } from "ai";
 import { AgentWorkspace, type ModelOption } from "@intelligent-agent/ui";
+import { AttachmentUploadPanel } from "@/components/attachment-upload-panel";
 import { useEffect, useState } from "react";
 
 interface ModelConfig {
@@ -133,6 +134,7 @@ export function AgentWorkspaceWrapper({ accessToken, threadId, onUnauthorized }:
       onExternalInputChange={setInputValue}
       onExternalSend={handleSend}
       onExternalClear={() => setMessages([])}
+      sidebarContent={<AttachmentUploadPanel accessToken={accessToken} threadId={threadId} onUnauthorized={onUnauthorized} />}
     />
   );
 }

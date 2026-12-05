@@ -29,6 +29,7 @@ import { RedisModule } from "./infra/redis.module.js";
 import { ObjectStorageModule } from "./attachment/object-storage.module.js";
 import { AttachmentTaskDispatcherService } from "./attachment/attachment-task-dispatcher.service.js";
 import { RagRetrievalService } from "./agent/rag-retrieval.service.js";
+import { TelemetryService } from "./telemetry/telemetry.service.js";
 
 @Module({
   imports: [
@@ -67,7 +68,8 @@ import { RagRetrievalService } from "./agent/rag-retrieval.service.js";
     RagRetrievalService,
     ModelConfigService,
     AgentQueueService,
-    AgentQueueProcessor
+    AgentQueueProcessor,
+    TelemetryService
   ]
 })
 export class AppModule {}

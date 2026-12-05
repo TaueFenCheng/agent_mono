@@ -1,3 +1,4 @@
+import type { Callbacks } from "@langchain/core/callbacks/manager";
 import type { BaseMessage, BaseMessageLike } from "@langchain/core/messages";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
@@ -59,6 +60,7 @@ export interface AgentInvokeInput {
   toolAllowlist?: string[];
   toolContext?: Record<string, unknown>;
   providerConfigs?: Record<string, ProviderRuntimeConfig>;
+  callbacks?: Callbacks;
 }
 
 export interface AgentInvokeOutput {
@@ -108,6 +110,7 @@ export interface SubagentRunInput {
   model?: string;
   metadata?: Record<string, unknown>;
   enabledSkills?: string[];
+  callbacks?: Callbacks;
   maxConcurrency?: number;
   taskTimeoutMs?: number;
   roleModelOverrides?: Partial<Record<SubagentRole, { provider?: string; model?: string }>>;

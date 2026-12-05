@@ -1,5 +1,5 @@
 import type { AgentRunEvent } from "./events";
-import type { AgentInvokeOutput, SubagentFailurePolicy, SubagentResult, SubagentRole, SubagentRunInput, SubagentRunOutput, SubagentTask } from "./types";
+import type { AgentInvokeInput, AgentInvokeOutput, SubagentFailurePolicy, SubagentResult, SubagentRole, SubagentRunInput, SubagentRunOutput, SubagentTask } from "./types";
 
 export interface SubagentExecutionOptions {
   defaultMaxConcurrency: number;
@@ -25,6 +25,7 @@ export interface SubagentInvokeDelegate {
     runId?: string;
     toolAllowlist?: string[];
     toolContext?: Record<string, unknown>;
+    callbacks?: AgentInvokeInput["callbacks"];
   }): Promise<AgentInvokeOutput>;
 }
 
@@ -111,6 +112,7 @@ async function planTasks(
       enabledSkills: input.enabledSkills,
       runId: `${input.runId ?? input.threadId}:planner`,
       toolAllowlist: options.roleToolAllowlist?.planner,
+      callbacks: input.callbacks,
       toolContext: await options.resolveToolContext?.({
         role: "planner",
         taskId: "planner",
@@ -163,7 +165,8 @@ async function summarizeResults(
       model: input.model,
       metadata: input.metadata,
       enabledSkills: input.enabledSkills,
-      runId: `${input.runId ?? input.threadId}:summary`
+      runId: `${input.runId ?? input.threadId}:summary`,
+      callbacks: input.callbacks
     });
     return summary.output || "Subagent run completed.";
   } catch {
@@ -248,7 +251,8 @@ export async function runSubagents(
             enabledSkills: input.enabledSkills,
             runId: `${runId}:${taskId}`,
             toolAllowlist: allowlist,
-            toolContext
+            toolContext,
+            callbacks: input.callbacks
           }),
           taskTimeoutMs
         );

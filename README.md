@@ -270,6 +270,34 @@ open http://localhost:8080   # API 健康检查
 | `AGENT_ENABLED_SKILLS` | `engineering-default` | 启用技能列表 |
 | `AGENT_SUBAGENT_MAX_CONCURRENCY` | `2` | 子 Agent 最大并发数 |
 
+### Observability (OpenTelemetry + Langfuse)
+
+TS 后端在 `src/instrumentation.ts` 中统一配置 OpenTelemetry：HTTP、Express、ioredis、pg 等由自动插桩生成 span；LangChain/LangGraph 的模型调用与工具调用通过 Langfuse `CallbackHandler` 生成 span。两条导出链路共享同一 OTel trace context。只配置 `LANGFUSE_*` 或 `OTEL_EXPORTER_OTLP_ENDPOINT` 时才会启动 SDK。
+
+自托管 Langfuse（与项目默认 compose 分开，宿主机端口已错开）：
+
+```bash
+make langfuse-init-env   # 生成 infra/langfuse/.env（随机密钥）
+make langfuse-up         # http://localhost:3001
+```
+
+首次打开 Langfuse 后注册用户、创建 organization/project，并在 project 设置里复制 API public key 与 secret key。然后写入根目录 `.env`：
+
+```dotenv
+LANGFUSE_PUBLIC_KEY=pk-lf-xxxxxxxx
+LANGFUSE_SECRET_KEY=sk-lf-xxxxxxxx
+LANGFUSE_BASE_URL=http://127.0.0.1:3001
+LANGFUSE_TRACING_ENVIRONMENT=development
+
+# 可选：同时导出到 Jaeger / Grafana Tempo / OTel Collector
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+```
+
+Docker 部署时把 `.env` 中的值同步到 `infra/.env.docker`；其中 `LANGFUSE_BASE_URL` 使用 `http://host.docker.internal:3001`。
+
+追踪中的敏感信息会在导出前做尽力脱敏（Bearer token、`sk-` 密钥、`api_key`/`password`/`secret` 等字段），但不要把真实密钥放进提示词或元数据。Langfuse compose 端口：web `3001`、worker `3030`、MinIO `9090/9091`、ClickHouse `8123/9002`、Redis `6380`、Postgres `5433`。
+
 ---
 
 ## Key Features
@@ -492,6 +520,8 @@ Docker 部署使用 `infra/.env.docker`，与本地 `.env` 隔离。关键差异
 
 - `POSTGRES_HOST=postgres`（Docker DNS）
 - `AGENT_API_INTERNAL_URL=http://api:8080`（容器间通信）
+
+Langfuse 使用独立的 `infra/langfuse/docker-compose.yml`，需先执行 `make langfuse-init-env && make langfuse-up`。`api` 服务已配置 `host.docker.internal:host-gateway`，容器内通过 `http://host.docker.internal:3001` 访问 Langfuse。
 
 ---
 

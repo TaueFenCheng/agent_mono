@@ -250,12 +250,12 @@ export function AttachmentUploadPanel({ accessToken, threadId, onUnauthorized }:
   }, [authHeaders, handleUnauthorized, isUploading, threadId]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>附件上传</CardTitle>
-        <CardDescription>上传到当前会话后，后端会自动解析文本并触发 RAG 索引。</CardDescription>
+    <Card className="flex h-full min-h-0 flex-col overflow-hidden">
+      <CardHeader className="shrink-0 px-3 py-2">
+        <CardTitle className="text-sm">附件与知识库</CardTitle>
+        <CardDescription className="text-xs">上传后自动解析并索引，Agent 可检索附件内容作答。</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="agent-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3 pb-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <input
             ref={fileInputRef}
@@ -283,8 +283,8 @@ export function AttachmentUploadPanel({ accessToken, threadId, onUnauthorized }:
           </div>
         </div>
 
-        <div className="rounded-md border border-border/60 bg-background/40 px-3 py-2 text-xs text-foreground/60">
-          当前 threadId: <span className="font-mono">{threadId}</span>
+        <div className="break-all rounded-md border border-border/60 bg-background/40 px-3 py-2 text-[11px] text-foreground/60">
+          当前会话：<span className="font-mono">{threadId}</span>
         </div>
 
         {error ? (

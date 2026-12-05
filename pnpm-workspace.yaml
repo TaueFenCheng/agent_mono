@@ -12,3 +12,16 @@ onlyBuiltDependencies:
   - electron
   - msgpackr-extract
   - sharp
+
+# Keep one OpenTelemetry API/SDK generation across the workspace so trace
+# context propagates between LangChain, Langfuse and the backend SDK.
+overrides:
+  "@opentelemetry/api": 1.9.0
+  "@opentelemetry/core": 2.0.1
+  "@opentelemetry/resources": 2.0.1
+  "@opentelemetry/sdk-trace-base": 2.0.1
+  "@opentelemetry/sdk-trace": 2.0.1
+  "@opentelemetry/otlp-exporter-base": 0.203.0
+  "@opentelemetry/otlp-transformer": 0.203.0
+  "@opentelemetry/exporter-trace-otlp-http": 0.203.0
+  "@opentelemetry/exporter-trace-otlp-proto": 0.203.0

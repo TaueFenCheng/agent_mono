@@ -129,7 +129,8 @@ export class AgentCore {
         configurable: {
           thread_id: input.threadId,
           run_id: input.runId ?? input.threadId
-        }
+        },
+        callbacks: input.callbacks
       }
     );
 
@@ -158,7 +159,8 @@ export class AgentCore {
             enabledSkills: subInput.enabledSkills,
             runId: subInput.runId,
             toolAllowlist: subInput.toolAllowlist,
-            toolContext: subInput.toolContext
+            toolContext: subInput.toolContext,
+            callbacks: input.callbacks
           })
       },
       {
@@ -180,7 +182,10 @@ export class AgentCore {
     const runId = input.runId ?? `${threadId}-${Date.now()}`;
     const now = () => new Date().toISOString();
     const push = (event: AgentRunEvent) => stream.push(event);
-    const cfg = () => ({ configurable: { thread_id: threadId, run_id: runId } });
+    const cfg = () => ({
+      configurable: { thread_id: threadId, run_id: runId },
+      callbacks: input.callbacks
+    });
 
     void (async () => {
       push({ type: "run_start", runId, threadId, at: now() });
@@ -367,7 +372,8 @@ export class AgentCore {
                 enabledSkills: subInput.enabledSkills,
                 runId: subInput.runId,
                 toolAllowlist: subInput.toolAllowlist,
-                toolContext: subInput.toolContext
+                toolContext: subInput.toolContext,
+                callbacks: input.callbacks
               })
           },
           {
