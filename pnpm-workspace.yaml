@@ -7,3 +7,8 @@ packages:
 ignoredBuiltDependencies:
   - bcrypt
   - tesseract.js
+
+onlyBuiltDependencies:
+  - electron
+  - msgpackr-extract
+  - sharp
