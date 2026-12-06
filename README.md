@@ -76,7 +76,7 @@ Browser / Electron / CLI
   → Agent / LLM 生成带来源文件的回答
 ```
 
-当前可解析格式包括 PDF、DOCX、XLSX、图片 OCR，以及文本和常见代码文件。不支持或无法提取文本的附件会标记为 `failed`。向量检索依赖可用的 embedding 模型配置；配置不可用时，Agent 仍可通过当前会话的已解析 chunks 完成附件问答。
+当前可解析格式包括 PDF、DOCX、XLSX、图片 OCR，以及文本和常见代码文件。不支持或无法提取文本的附件会标记为 `failed`。向量检索依赖可用的 embedding 模型配置；配置不可用时，Agent 仍可使用当前会话的已解析分块。Agent 附件检索默认开启；如需隔离 OCR 乱码等异常附件导致的问题，可在 NestJS 后端设置 `RAG_RETRIEVE_FOR_AGENT=false` 并重启，附件解析和建索引不受此开关影响。
 
 ### Event Types
 

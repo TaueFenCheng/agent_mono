@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RagRetrievalService } from "../src/agent/rag-retrieval.service.js";
 
-function createConfig() {
+function createConfig(enabled = true) {
   return {
     get: vi.fn((key: string) => {
       if (key === "rag.serviceUrl") return "http://rag:8082";
-      if (key === "rag.retrieveForAgent") return true;
+      if (key === "rag.retrieveForAgent") return enabled;
       if (key === "rag.retrieveTopK") return 5;
       if (key === "rag.maxContextChars") return 12000;
       if (key === "rag.requestTimeoutMs") return 2000;
@@ -17,6 +17,18 @@ function createConfig() {
 describe("RagRetrievalService", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("skips retrieval when disabled by configuration", async () => {
+    const getPrisma = vi.fn();
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const service = new RagRetrievalService(createConfig(false), { getPrisma } as any);
+
+    const result = await service.retrieve("hello", "thread-1");
+
+    expect(result.hitCount).toBe(0);
+    expect(getPrisma).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("retrieves thread-scoped attachment context for the agent", async () => {

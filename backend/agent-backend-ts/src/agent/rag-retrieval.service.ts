@@ -54,9 +54,6 @@ export class RagRetrievalService {
   }
 
   async retrieve(query: string, threadId: string): Promise<AgentRagContext> {
-    // 临时禁用 RAG，避免 OCR 乱码导致 Agent 循环
-    return EMPTY_RAG_CONTEXT;
-
     if (!this.enabled || !query.trim() || !threadId.trim()) {
       return EMPTY_RAG_CONTEXT;
     }
